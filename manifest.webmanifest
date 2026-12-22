@@ -1,7 +1,7 @@
 {
   "name": "Nova – Dein KI-Assistent",
   "short_name": "Nova",
-  "description": "Dein persönlicher lokaler KI-Assistent.",
+  "description": "NOVA 1.0 – dein persönlicher KI-Assistent mit NOVA CORE.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
