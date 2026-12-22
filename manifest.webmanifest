@@ -1,0 +1,29 @@
+{
+  "name": "Nova – Dein KI-Assistent",
+  "short_name": "Nova",
+  "description": "Dein persönlicher lokaler KI-Assistent.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#f7f9fc",
+  "theme_color": "#2563eb",
+  "categories": ["productivity", "education", "developer tools"],
+  "icons": [
+    {
+      "src": "nova-app.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Neuer Chat",
+      "short_name": "Neuer Chat",
+      "description": "Nova mit einem neuen Chat starten",
+      "url": "./?new=1"
+    }
+  ]
+}

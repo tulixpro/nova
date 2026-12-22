@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f9fc" />
+    <meta
+      name="description"
+      content="Nova ist deine persönliche KI für Fragen, Ideen und alles dazwischen."
+    />
+    <title>Nova – Dein KI-Assistent</title>
+    <meta name="application-name" content="Nova" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Nova" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="nova-app.svg" />
+    <link rel="icon" href="nova.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <section class="startup-screen" id="startup-screen" role="status" aria-live="polite" aria-busy="true">
+      <div class="startup-aurora" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+      <div class="startup-card">
+        <div class="startup-logo" aria-hidden="true">
+          <span class="startup-orbit startup-orbit-one"></span>
+          <span class="startup-orbit startup-orbit-two"></span>
+          <span class="startup-mark">✦</span>
+        </div>
+        <div class="startup-wordmark">nova<span>.</span></div>
+        <h1>Gedanken werden möglich.</h1>
+        <p>Server verbinden <i>·</i> Modell laden <i>·</i> bereitmachen</p>
+        <div class="startup-progress" aria-hidden="true"><span></span></div>
+      </div>
+    </section>
+
+    <section class="auth-screen" id="auth-screen">
+      <div class="auth-card">
+        <a class="brand auth-brand" href="#" aria-label="Nova">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none"><path d="M20 3.5 23.8 15l11.7 5-11.7 4.8L20 36.5l-4.1-11.7L4 20l11.9-5L20 3.5Z" fill="currentColor"/><path d="m31.5 4 1.4 4.1 4.1 1.6-4.1 1.7-1.4 4.1-1.6-4.1-4-1.7 4-1.6L31.5 4Z" fill="currentColor" opacity=".58"/></svg>
+          </span>
+          <span class="brand-name">nova<span class="brand-dot">.</span></span>
+        </a>
+        <div class="auth-eyebrow"><span></span> DEIN PERSÖNLICHER KI-ASSISTENT</div>
+        <h1 id="auth-title">Schön, dass du da bist.</h1>
+        <p class="auth-description" id="auth-description">Melde dich an und mach dort weiter, wo deine Ideen dich hinführen.</p>
+        <div class="auth-error" id="auth-error" role="alert" hidden></div>
+        <form class="auth-form" id="auth-form">
+          <label for="auth-username">Benutzername</label>
+          <input id="auth-username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Dein Benutzername" minlength="1" maxlength="254" required />
+          <p class="auth-field-hint" id="auth-username-hint" hidden>3–20 Zeichen: Kleinbuchstaben, Zahlen und Unterstrich.</p>
+          <label for="auth-password">Passwort</label>
+          <input id="auth-password" name="password" type="password" autocomplete="current-password" placeholder="Mindestens 10 Zeichen" minlength="10" maxlength="128" required />
+          <button class="auth-submit" id="auth-submit" type="submit">Anmelden <span>→</span></button>
+        </form>
+        <p class="auth-switch" id="auth-switch">Noch kein Konto? <button id="auth-toggle" type="button">Konto erstellen</button></p>
+        <p class="auth-note">Keine E-Mail nötig. Bewahre deinen Wiederherstellungscode sicher auf. Chats bleiben in diesem Browser.</p>
+        <div class="setup-notice" id="setup-notice" hidden>
+          <span class="setup-notice-icon">✦</span>
+          <span><strong>TILLBOT-Server nicht erreichbar</strong><br />Prüfe die Internetverbindung und versuche es später erneut.</span>
+        </div>
+      </div>
+    </section>
+
+    <dialog class="recovery-dialog" id="recovery-dialog" aria-labelledby="recovery-title">
+      <div class="recovery-card">
+        <div class="settings-heading-icon" aria-hidden="true">⌑</div>
+        <h2 id="recovery-title">Wiederherstellungscode sichern</h2>
+        <p>Dieser Code wird nur einmal angezeigt. Bewahre ihn sicher auf, damit du dein Passwort zurücksetzen kannst.</p>
+        <code id="recovery-code"></code>
+        <div class="settings-actions">
+          <button class="settings-secondary" id="recovery-close" type="button">Später</button>
+          <button class="settings-save" id="recovery-copy" type="button">Code kopieren</button>
+        </div>
+      </div>
+    </dialog>
+
+    <section class="maintenance-screen" id="maintenance-screen" hidden>
+      <div class="maintenance-card">
+        <div class="maintenance-mark">✦</div>
+        <div class="auth-eyebrow">NOVA IST BALD ZURÜCK</div>
+        <h1>Wir machen Nova noch besser.</h1>
+        <p id="maintenance-message">Nova ist kurz wegen Wartungsarbeiten nicht verfügbar. Bitte versuche es später erneut.</p>
+        <button class="auth-submit" id="maintenance-recheck" type="button">Erneut versuchen <span>↻</span></button>
+      </div>
+    </section>
+
+    <div class="app-shell" id="app-shell" hidden>
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="./" aria-label="Nova Startseite">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none">
+              <path d="M20 3.5 23.8 15l11.7 5-11.7 4.8L20 36.5l-4.1-11.7L4 20l11.9-5L20 3.5Z" fill="currentColor"/>
+              <path d="m31.5 4 1.4 4.1 4.1 1.6-4.1 1.7-1.4 4.1-1.6-4.1-4-1.7 4-1.6L31.5 4Z" fill="currentColor" opacity=".58"/>
+            </svg>
+          </span>
+          <span class="brand-name">nova<span class="brand-dot">.</span></span>
+        </a>
+
+        <button class="new-chat-button" id="new-chat" type="button">
+          <span class="plus-icon" aria-hidden="true">+</span>
+          <span>Neuer Chat</span>
+          <span class="shortcut">⌘ K</span>
+        </button>
+        <button class="admin-open" id="admin-open" type="button" hidden>
+          <span aria-hidden="true">⌘</span>
+          <span>Admin-Dashboard</span>
+          <span class="admin-open-arrow">↗</span>
+        </button>
+
+        <div class="sidebar-label">DEINE CHATS</div>
+        <input class="history-search" id="history-search" type="search" maxlength="80" placeholder="Chats durchsuchen" aria-label="Chats im Verlauf durchsuchen" />
+        <nav class="chat-history" id="chat-history" aria-label="Chatverlauf"></nav>
+
+        <div class="sidebar-bottom">
+          <div class="upgrade-card">
+            <div class="upgrade-icon" aria-hidden="true">✦</div>
+            <div>
+              <strong>Novas Lernbereich</strong>
+              <p>Code-Grundlagen auf Deutsch.</p>
+            </div>
+          </div>
+          <div class="profile">
+            <div class="avatar user-avatar">F</div>
+            <div class="profile-copy">
+              <strong id="profile-name">Mein Bereich</strong>
+              <span id="profile-email">Persönlicher Chat</span>
+              <span class="premium-badge" id="premium-badge" hidden>✦ Premium</span>
+            </div>
+            <button class="icon-button profile-menu" id="logout-button" type="button" aria-label="Abmelden" title="Abmelden">↪</button>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        <header class="topbar">
+          <button class="icon-button menu-button" id="menu-button" type="button" aria-label="Seitenleiste öffnen">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </button>
+          <label class="model-picker" aria-label="KI-Modell auswählen">
+            <span class="mini-mark" aria-hidden="true">✦</span>
+            <select id="model-picker" aria-label="KI-Modell"></select>
+            <svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </label>
+          <div class="topbar-right">
+            <button class="icon-button install-app-button" id="install-app" type="button" aria-label="Nova als App installieren" title="Nova als App installieren" hidden>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 20h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="icon-button" id="export-chat" type="button" aria-label="Aktuellen Chat exportieren" title="Chat als Markdown exportieren" disabled>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 18v2h14v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <span class="connection-status" id="connection-status">
+              <span class="status-dot"></span>
+              <span id="status-label">Verbindung wird geprüft</span>
+            </span>
+            <button class="icon-button" id="settings-open" type="button" aria-label="Antwort-Einstellungen öffnen" title="Antwort-Einstellungen">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" stroke="currentColor" stroke-width="1.6"/><path d="m19.4 13.5 1.1.9-1.6 2.8-1.4-.5a7.8 7.8 0 0 1-1.7 1l-.2 1.5h-3.2l-.3-1.5a7.8 7.8 0 0 1-1.7-1l-1.4.5-1.6-2.8 1.1-.9a7.2 7.2 0 0 1 0-2l-1.1-.9 1.6-2.8 1.4.5a7.8 7.8 0 0 1 1.7-1l.3-1.5h3.2l.2 1.5a7.8 7.8 0 0 1 1.7 1l1.4-.5 1.6 2.8-1.1.9a7.2 7.2 0 0 1 0 2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="icon-button" id="theme-button" type="button" aria-label="Farbschema wechseln">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <section class="conversation" id="conversation" aria-live="polite">
+          <div class="welcome" id="welcome">
+            <div class="welcome-mark" aria-hidden="true">
+              <span class="welcome-glow"></span>
+              <svg viewBox="0 0 40 40" fill="none"><path d="M20 3.5 23.8 15l11.7 5-11.7 4.8L20 36.5l-4.1-11.7L4 20l11.9-5L20 3.5Z" fill="currentColor"/><path d="m31.5 4 1.4 4.1 4.1 1.6-4.1 1.7-1.4 4.1-1.6-4.1-4-1.7 4-1.6L31.5 4Z" fill="currentColor" opacity=".58"/></svg>
+            </div>
+            <div class="eyebrow"><span></span> DEIN PERSÖNLICHER KI-ASSISTENT</div>
+            <h1>Schön, dass du da bist.<br /><span>Was geht dir durch den Kopf?</span></h1>
+            <p class="welcome-copy">Ein vielseitiger KI-Assistent für deine Fragen, Ideen und Projekte.</p>
+            <div class="suggestions" id="suggestions">
+              <button class="suggestion-card" type="button" data-prompt="Wie schreibe ich eine Funktion in JavaScript?">
+                <span class="suggestion-icon primary">✳</span>
+                <span><strong>JavaScript-Funktion</strong><small>Funktionen und Rückgabewerte</small></span>
+                <span class="suggestion-arrow">↗</span>
+              </button>
+              <button class="suggestion-card" type="button" data-prompt="Wie filtere ich ein Array in JavaScript?">
+                <span class="suggestion-icon orange">✎</span>
+                <span><strong>Arrays filtern</strong><small>Nur passende Werte auswählen</small></span>
+                <span class="suggestion-arrow">↗</span>
+              </button>
+              <button class="suggestion-card" type="button" data-prompt="Wie rufe ich eine API mit fetch in JavaScript auf?">
+                <span class="suggestion-icon blue">◷</span>
+                <span><strong>API-Aufruf</strong><small>Daten mit fetch laden</small></span>
+                <span class="suggestion-arrow">↗</span>
+              </button>
+              <button class="suggestion-card" type="button" data-prompt="Wie finde ich die Ursache eines TypeError?">
+                <span class="suggestion-icon green">⌁</span>
+                <span><strong>Fehler verstehen</strong><small>TypeError Schritt für Schritt suchen</small></span>
+                <span class="suggestion-arrow">↗</span>
+              </button>
+            </div>
+          </div>
+          <div class="messages" id="messages"></div>
+        </section>
+
+        <div class="composer-area">
+          <form class="composer" id="chat-form">
+            <textarea id="message-input" rows="1" placeholder="Frag Nova einfach alles ..." aria-label="Nachricht an Nova" maxlength="8000"></textarea>
+            <div class="composer-bottom">
+              <div class="composer-tools">
+                <span class="composer-hint">Nova kann sich auch mal irren. Prüfe wichtige Infos.</span>
+              </div>
+              <div class="composer-actions">
+                <span class="enter-hint">↵ zum Senden</span>
+                <button class="send-button" id="send-button" type="submit" aria-label="Nachricht senden">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 19V5m0 0L6 11m6-6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+            </div>
+          </form>
+          <div class="footer-note">KI-Antworten können Fehler enthalten. Prüfe wichtige Informationen.</div>
+        </div>
+      </main>
+    </div>
+
+    <section class="admin-dashboard" id="admin-dashboard" aria-labelledby="admin-title" hidden>
+      <div class="admin-shell">
+        <header class="admin-topbar">
+          <a class="brand admin-brand" href="./" aria-label="Nova Startseite">
+            <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M20 3.5 23.8 15l11.7 5-11.7 4.8L20 36.5l-4.1-11.7L4 20l11.9-5L20 3.5Z" fill="currentColor"/></svg></span>
+            <span class="brand-name">nova<span class="brand-dot">.</span></span>
+          </a>
+          <div class="admin-topbar-right">
+            <span class="admin-access"><span></span> ADMIN-BEREICH</span>
+            <button class="icon-button" id="admin-close" type="button" aria-label="Zurück zum Chat">✕</button>
+          </div>
+        </header>
+        <main class="admin-main">
+          <div class="admin-heading">
+            <div>
+              <div class="auth-eyebrow"><span></span> NOVA CONTROL CENTER</div>
+              <h1 id="admin-title">Alles im Blick.</h1>
+              <p>Verwalte Wartungsmodus und Konten auf dem TILLBOT-Server.</p>
+            </div>
+            <button class="admin-refresh" id="admin-refresh" type="button">↻ <span>Aktualisieren</span></button>
+          </div>
+
+          <div class="admin-stats">
+            <article class="admin-stat"><span class="admin-stat-icon primary">♙</span><span class="admin-stat-label">Konten</span><strong id="admin-user-count">–</strong><small>registrierte Nutzer</small></article>
+            <article class="admin-stat"><span class="admin-stat-icon gold">✦</span><span class="admin-stat-label">Premium</span><strong id="admin-premium-count">–</strong><small>Premium-Konten</small></article>
+            <article class="admin-stat"><span class="admin-stat-icon rose">⊘</span><span class="admin-stat-label">Gesperrt</span><strong id="admin-banned-count">–</strong><small>gesperrte Konten</small></article>
+            <article class="admin-stat"><span class="admin-stat-icon mint">◉</span><span class="admin-stat-label">Eigenes Modell</span><strong id="admin-model-state">–</strong><small>Trainings-Themen</small></article>
+          </div>
+
+          <div class="admin-grid">
+            <form class="admin-card admin-settings-card" id="admin-settings-form">
+              <div class="admin-card-heading">
+                <span class="admin-card-icon">⚙</span>
+                <div><h2>Nova einstellen</h2><p>Wartungsmodus verwalten</p></div>
+              </div>
+              <label class="maintenance-toggle">
+                <span class="toggle-copy"><strong>Wartungsmodus</strong><small>Chat für Nutzer vorübergehend pausieren</small></span>
+                <input id="maintenance-enabled" type="checkbox" />
+                <span class="toggle-track" aria-hidden="true"></span>
+              </label>
+              <label class="admin-field-label" for="maintenance-text">Hinweis während der Wartung</label>
+              <textarea id="maintenance-text" maxlength="500" rows="3" required></textarea>
+              <button class="admin-save" id="admin-save" type="submit">Änderungen speichern <span>→</span></button>
+            </form>
+
+            <section class="admin-card admin-users-card">
+              <div class="admin-card-heading">
+                <span class="admin-card-icon people">♙</span>
+                <div><h2>Community</h2><p>Premium verwalten und Konten schützen</p></div>
+              </div>
+              <div class="admin-table-wrap">
+                <table class="admin-table">
+                  <thead><tr><th>KONTO</th><th>STATUS</th><th>AKTIONEN</th></tr></thead>
+                  <tbody id="admin-users"></tbody>
+                </table>
+              </div>
+              <p class="admin-footnote">Admins sind geschützt und können hier nicht gesperrt oder verändert werden.</p>
+            </section>
+          </div>
+          <p class="admin-local-note">Lokales Admin-Dashboard · Änderungen werden auf diesem Server gespeichert.</p>
+        </main>
+      </div>
+    </section>
+
+    <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
+      <form class="settings-form" id="preferences-form">
+        <div class="settings-heading">
+          <div class="settings-heading-icon" aria-hidden="true">✦</div>
+          <div>
+            <div class="auth-eyebrow">DEIN NOVA</div>
+            <h2 id="settings-title">Antwort-Einstellungen</h2>
+            <p>Stimme Novas Antworten auf dich ab.</p>
+          </div>
+          <button class="icon-button settings-close" id="settings-close" type="button" aria-label="Einstellungen schließen">✕</button>
+        </div>
+        <label class="settings-field">
+          <span><strong>Antwortlänge</strong><small>Wie ausführlich soll Nova antworten?</small></span>
+          <select id="response-detail" name="detail">
+            <option value="concise">Kurz und knapp</option>
+            <option value="balanced">Ausgewogen</option>
+            <option value="detailed">Ausführlich</option>
+          </select>
+        </label>
+        <label class="settings-field">
+          <span><strong>Gesprächston</strong><small>Wie soll Nova formulieren?</small></span>
+          <select id="response-tone" name="tone">
+            <option value="professional">Professionell</option>
+            <option value="friendly">Freundlich und locker</option>
+          </select>
+        </label>
+        <section class="training-section" aria-labelledby="training-title">
+          <div class="training-heading">
+            <div>
+              <h3 id="training-title">Nova selbst trainieren</h3>
+              <p>Bring Nova eigene Antworten bei.</p>
+            </div>
+            <span class="training-count" id="training-count">0 / 50</span>
+          </div>
+          <label class="training-label" for="training-questions">Fragen, eine pro Zeile</label>
+          <textarea id="training-questions" maxlength="1600" rows="3" placeholder="Wie mache ich einen Screenshot?&#10;Screenshot erstellen"></textarea>
+          <label class="training-label" for="training-answer">Deine Antwort</label>
+          <textarea id="training-answer" maxlength="2000" rows="4" placeholder="Schreibe die Antwort, die Nova bei diesen Fragen geben soll."></textarea>
+          <div class="training-editor-actions">
+            <button class="settings-secondary" id="training-cancel-edit" type="button" hidden>Abbrechen</button>
+            <button class="settings-save" id="training-save" type="button">Beispiel speichern <span>→</span></button>
+          </div>
+          <p class="training-note">Deine Beispiele bleiben nur in diesem Browser und werden nicht an den Nova-Server gesendet. Nova verwendet sie bei passenden Fragen zuerst. Das Grundmodell wird dadurch nicht umtrainiert.</p>
+          <div class="training-list-heading">
+            <strong>Deine Beispiele</strong>
+          </div>
+          <div class="training-list" id="training-list" aria-live="polite"></div>
+        </section>
+        <p class="settings-note">Antwortlänge wird an TILLBOT CORE gesendet. Der Gesprächston wird lokal gespeichert, vom Server aber derzeit nicht ausgewertet. Eigene Beispiele bleiben in diesem Browser.</p>
+        <div class="settings-actions">
+          <button class="settings-secondary" id="settings-cancel" type="button">Abbrechen</button>
+          <button class="settings-save" type="submit">Einstellungen speichern <span>→</span></button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="mobile-scrim" id="mobile-scrim"></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
