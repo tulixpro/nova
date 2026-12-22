@@ -1,52 +1,55 @@
-# Nova
+# NOVA 1.0
 
-Nova ist die Chat-Oberfläche für den TILLBOT-Server unter `https://tillbot.onrender.com`. Anmeldung, Sicherheitsprüfung, Modellliste und KI-Antworten laufen über dessen API; Chatverläufe und persönliche Trainingsbeispiele in dieser Oberfläche bleiben im Browser. Der API-Server verarbeitet Chat-Anfragen mit dem dort konfigurierten KI-Anbieter. Das Frontend muss unter der erlaubten GitHub-Pages-Adresse `https://tulixpro.github.io` bereitgestellt werden.
+NOVA 1.0 ist ein KI-Assistent mit dem bisherigen TILLBOT-CORE-Backend. Die Oberfläche bleibt die bestehende NOVA-Oberfläche; Anmeldung, PostgreSQL-Konten, Chat-Anfragen und CORE-Inferenz laufen jetzt über den in diesem Repository enthaltenen Node.js-Server.
 
-Die Dateien für die Web-Oberfläche liegen in `public/`. `server.js` und `start.bat` in diesem Repository sind ein separates lokales Backend und werden von der aktuellen, auf GitHub Pages veröffentlichten Oberfläche nicht für Login oder Chat verwendet.
+## Architektur
 
-## Oberfläche mit dem TILLBOT-Server verbinden
+- **Frontend:** `index.html`, `styles.css`, `app.js`, PWA-Manifest und Service Worker.
+- **Backend:** Express 5 in `server.js`, PostgreSQL-Zugriff in `database.js`.
+- **KI:** NOVA CORE verwendet den bisherigen CORE-Chat-Endpunkt und Groq als externen Inferenzanbieter. Standardmodell: `openai/gpt-oss-20b` (über `CORE_MODEL` konfigurierbar).
+- **Konten und Chats:** Der TILLBOT-Backend-Unterbau mit PostgreSQL, JWT-Authentifizierung, Rate-Limits, Kontingenten und Sicherheitsprüfungen bleibt erhalten.
+- **Altes lokales NOVA-Backend:** Die bisherige lokale Serverimplementierung liegt unverändert in `legacy-local-server.js`; gestartet wird künftig das integrierte Backend über `server.js`.
 
-Die API-Adresse ist in `public/app.js` auf `https://tillbot.onrender.com/api` gesetzt. Veröffentliche die aktualisierten Dateien aus `public/` in dem Repository, das `https://tulixpro.github.io` bereitstellt. Der Server erlaubt diese Origin bereits. Geheimnisse wie `JWT_SECRET` und `GROQ_API_KEY` gehören ausschließlich in die Server-Umgebung, niemals in die GitHub-Pages-Dateien.
+## Einrichtung / Deployment
 
-Die Anmeldung löst die Challenge des Servers und verwendet ein Bearer-Token im Browser. Bei einer neuen Registrierung wird der Wiederherstellungscode einmal angezeigt; speichere ihn sicher. Der einfache Nova-Admin-Bildschirm ist mit den TILLBOT-Admin-Routen nicht gekoppelt und bleibt deshalb ausgeblendet.
+Node.js 22 oder neuer und eine PostgreSQL-Datenbank werden benötigt.
 
-## Frontend auf GitHub Pages veröffentlichen
+1. Installiere Abhängigkeiten mit `npm install`.
+2. Lege die unten genannten Umgebungsvariablen im Hosting-Dienst (z. B. Render) an.
+3. Starte den Dienst mit `npm start` oder dem Startbefehl `node server.js`.
+4. Der Server stellt NOVA 1.0 und die API auf demselben Host bereit. In der Oberfläche wird die API-Adresse automatisch aus der aktuellen Origin gebildet.
 
-1. Veröffentliche den **Inhalt** von `public/` als Webseiten-Wurzel des Repositories, das `tulixpro.github.io` bereitstellt (also `index.html`, `app.js`, `styles.css`, Icons, Manifest und Service Worker gemeinsam).
-2. Aktiviere GitHub Pages für dieses Repository und warte, bis die Seite erreichbar ist. Beim letzten Abruf lieferte `https://tulixpro.github.io` noch **404**; die Oberfläche ist daher erst nach erfolgreicher Veröffentlichung verfügbar.
-3. Öffne die Seite über HTTPS. Die API erlaubt die Origin `https://tulixpro.github.io`; Zugangsdaten und API-Schlüssel werden nicht in die Frontend-Dateien eingetragen.
-4. Nach der Veröffentlichung kannst du Nova über den Browser als App installieren.
+### Erforderliche Umgebungsvariablen
 
-## Nova als App installieren
+- `DATABASE_URL` – PostgreSQL-Verbindungs-URL.
+- `JWT_SECRET` – dauerhaftes, zufälliges Geheimnis mit mindestens 32 Zeichen.
+- `GROQ_API_KEY` – API-Schlüssel für die CORE-Inferenz. Niemals in Frontend-Dateien eintragen.
+- `FRONTEND_ORIGIN` – öffentliche HTTPS-Origin deiner NOVA-Instanz, z. B. die Render-Service-URL.
+- `ADMIN_USERNAME` und `ADMIN_SETUP_SECRET` – einmalige Admin-Ersteinrichtung; starkes Geheimnis verwenden und nach dem Setup rotieren/entfernen.
 
-Nach dem Anmelden zeigt Nova oben rechts einen Installations-Button, sofern dein Browser die Installation anbietet. Alternativ öffnest du das Browsermenü und wählst „Nova installieren“ beziehungsweise „App installieren“.
+Optionale Variablen:
+- `CORE_MODEL` – CORE-Standardmodell (Standard: `openai/gpt-oss-20b`).
+- `GROQ_MODEL` – Modell für den separaten allgemeinen Chat-Endpunkt.
+- `GROQ_ALLOWED_MODELS` – zusätzliche, freigegebene Modell-IDs, kommasepariert.
+- `GROQ_VISION_MODEL` – Modell für Bildanalyse.
 
-Die installierte App läuft in einem eigenen Fenster, ohne Browserleisten. Das `nova-app.svg`-Icon wird für den Desktop-Eintrag verwendet. Für Anmeldung und KI-Antworten muss der TILLBOT-Server erreichbar sein. Der App-Shell-Teil bleibt zusätzlich offline verfügbar; Chat-Anfragen funktionieren offline nicht.
+**Wichtig:** GitHub Pages kann keinen Node.js-Server ausführen. Für die integrierte Version muss das Repository als Node-Web-Service (z. B. Render) mit PostgreSQL bereitgestellt werden. Zugangsdaten und API-Schlüssel gehören ausschließlich in die Server-Umgebung.
 
-`public/index.html` nicht per Doppelklick (`file://`) öffnen: Anmeldung und Chat benötigen die HTTPS-Seite und den TILLBOT-Server.
+## NOVA CORE
 
-## Lokales Backend und Tests
+Der bisherige TILLBOT-CORE-Chat ist in NOVA 1.0 integriert und antwortet nun unter dem Namen **NOVA 1.0**. Das zugrunde liegende Sprachmodell wird weiterhin extern über Groq bereitgestellt; es handelt sich nicht um ein von Grund auf neu trainiertes NOVA-Grundmodell. Die lokale TF-IDF-Modellreferenz in `local-model.js` bleibt erhalten, ist aber nicht der aktive CORE-Inferenzpfad.
 
-`server.js` und `start.bat` starten ein separates lokales Backend. Die aktuelle Oberfläche ist für den entfernten TILLBOT-Server konfiguriert; das lokale Backend ist nicht mit den aktuellen Login- und Chat-Routen verbunden.
+## Lokale Entwicklung und Prüfungen
 
-Mit Node.js 22 oder neuer kannst du für die lokalen Quelldateien `npm run check` und `npm test` ausführen. Für die GitHub-Pages-Oberfläche selbst wird kein Node-Prozess benötigt.
+```bash
+npm install
+npm run check
+npm test
+npm start
+```
 
-## Lokale Modell-Referenz
+Der Server lauscht standardmäßig auf Port 3000. Für die lokale Entwicklung kannst du `DATABASE_URL`, `JWT_SECRET` und `GROQ_API_KEY` in einer lokalen `.env` setzen. Die Datei darf nicht eingecheckt werden.
 
-Dieses Repository enthält weiterhin einen kleinen **TF-IDF-Frage-Antwort-Retriever** in `training-data.js` und `local-model.js`. Die aktuell veröffentlichte Oberfläche verwendet ihn nicht; sie sendet Chat-Anfragen an TILLBOT CORE auf dem entfernten Server.
+## Oberfläche und vorhandene Funktionen
 
-Eigene Trainingsbeispiele in der Oberfläche werden lokal im Browser gespeichert und bei passenden Fragen vor der Serveranfrage verwendet. Sie trainieren keine Modellgewichte und sind nicht auf anderen Geräten verfügbar.
-
-Die Antwortlänge wird an TILLBOT CORE weitergegeben. Der Gesprächston ist lokal gespeichert, wird vom aktuellen Server-Endpunkt aber nicht ausgewertet.
-
-## Chats verwalten
-
-Im Verlauf kannst du Chats umbenennen, nach Titeln und Nachrichten suchen, einzelne Chats löschen und den geöffneten Chat als Markdown-Datei exportieren. Nova-Antworten lassen sich über **Kopieren** in die Zwischenablage übernehmen. Wenn eine Anfrage fehlschlägt, kannst du die letzte Frage erneut senden, ohne sie doppelt in den Verlauf einzutragen. Chats und Einstellungen liegen weiterhin nur im Browser des jeweiligen Geräts.
-
-## Admin-Bereich
-
-Der Nova-Admin-Bildschirm bleibt ausgeblendet, da seine alten lokalen Admin-Routen nicht dem TILLBOT-Serververtrag entsprechen. Admin-Funktionen verwaltest du über die vom TILLBOT-Projekt bereitgestellte Oberfläche.
-
-## Konten und Schutz
-
-Der TILLBOT-Server verwaltet Konten und prüft Anfragen serverseitig. Das Frontend speichert das Bearer-Token im `localStorage` des Browsers; Chatverläufe und persönliche Einstellungen bleiben lokal in diesem Browserprofil. Sende keine Server-Geheimnisse an GitHub Pages.
+Die bestehende NOVA-Oberfläche, Chatverläufe, lokale persönliche Trainingsbeispiele, Einstellungen, PWA-Dateien und Icons bleiben erhalten. Die bisherigen serverseitigen Konten und CORE-Funktionen nutzen nach der Umstellung PostgreSQL und den integrierten Backend-Code.
