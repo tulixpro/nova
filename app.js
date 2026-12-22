@@ -52,7 +52,7 @@ let storageKey = "";
 let maintenanceState = { enabled: false, message: "" };
 let personalTraining = [];
 let editingTrainingId = null;
-const API_BASE_URL = "https://tillbot.onrender.com/api";
+const API_BASE_URL = `${window.location.origin}/api`;
 const SESSION_TOKEN_KEY = "nova-remote-session";
 let sessionToken = null;
 const launchWithNewChat = new URLSearchParams(window.location.search).get("new") === "1";
@@ -671,10 +671,10 @@ async function checkStatus() {
     statusElement.classList.toggle("offline", !online);
     statusLabel.textContent = status.guardEmergencyMode
       ? "Server im Notfallmodus"
-      : online ? "TILLBOT-Server verbunden" : "Server nicht verfügbar";
+      : online ? "NOVA 1.0 verbunden" : "Server nicht verfügbar";
     statusElement.title = status.guardEmergencyMode
       ? status.notice || "Der Server befindet sich im Notfallmodus."
-      : online ? "Nova ist mit dem TILLBOT-Server verbunden." : "Der entfernte Server ist momentan nicht verfügbar.";
+      : online ? "Nova 1.0 ist mit dem KI-Server verbunden." : "Der entfernte Server ist momentan nicht verfügbar.";
     try {
       const maintenanceResponse = await apiFetch("/maintenance");
       const maintenance = await maintenanceResponse.json();
@@ -689,7 +689,7 @@ async function checkStatus() {
   } catch {
     statusElement.classList.add("offline");
     statusLabel.textContent = "Server nicht erreichbar";
-    statusElement.title = "Der TILLBOT-Server ist nicht erreichbar.";
+    statusElement.title = "Der NOVA-1.0-Server ist nicht erreichbar.";
     setupNotice.hidden = false;
     return null;
   }
@@ -759,7 +759,7 @@ function enterApp(user) {
   const firstLetter = user.username.slice(0, 1).toUpperCase();
   document.querySelector(".user-avatar").textContent = firstLetter;
   document.querySelector("#profile-name").textContent = user.username;
-  document.querySelector("#profile-email").textContent = "TILLBOT-Konto";
+  document.querySelector("#profile-email").textContent = "NOVA-Konto";
   document.querySelector("#premium-badge").hidden = true;
   document.querySelector("#admin-open").hidden = true;
   authScreen.hidden = true;
