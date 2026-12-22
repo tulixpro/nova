@@ -104,8 +104,8 @@ async function loadRemoteModels() {
   if (!response.ok) throw new Error(result.error || "KI-Modelle konnten nicht geladen werden.");
   setModels((result.models || []).map((id) => ({
     id,
-    name: id,
-    detail: "TILLBOT KI",
+    name: id === "openai/gpt-oss-20b" ? "Nova 1.0" : id,
+    detail: "NOVA CORE · Groq",
   })));
 }
 
@@ -791,7 +791,7 @@ async function checkSession() {
     enterApp({ ...result.user, isAdmin: result.user.role === "admin" });
   } catch (error) {
     currentUser = null;
-    showAuthError(error.message || "Der TILLBOT-Server ist nicht erreichbar.");
+    showAuthError(error.message || "Der NOVA-1.0-Server ist nicht erreichbar.");
   }
 }
 
@@ -1179,14 +1179,14 @@ authForm.addEventListener("submit", async (event) => {
     try {
       await loadRemoteModels();
     } catch (error) {
-      console.error("TILLBOT-Modellliste konnte nicht geladen werden:", error);
+      console.error("NOVA-1.0-Modellliste konnte nicht geladen werden:", error);
       showToast(error.message || "KI-Modellliste konnte nicht geladen werden.");
     }
     enterApp({ ...result.user, isAdmin: result.user.role === "admin" });
     if (registered) recoveryDialog.showModal();
     await checkStatus();
   } catch (error) {
-    showAuthError(error.message || "Der TILLBOT-Server ist nicht erreichbar.");
+    showAuthError(error.message || "Der NOVA-1.0-Server ist nicht erreichbar.");
   } finally {
     submitButton.disabled = false;
     authToggle.disabled = false;
